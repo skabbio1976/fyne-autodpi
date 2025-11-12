@@ -1,6 +1,6 @@
 module github.com/skabbio1976/fyne-autodpi
 
-go 1.25.4
+go 1.24
 
 require fyne.io/fyne/v2 v2.7.0
 
