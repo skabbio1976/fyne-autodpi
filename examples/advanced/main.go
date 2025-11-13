@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 
+	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
@@ -45,12 +46,13 @@ func main() {
 	infoBox.SetText(
 		"Detection Priority:\n" +
 			"1. FYNE_SCALE env var (user override)\n" +
-			"2. Windows: PowerShell screen scaling\n" +
-			"3. Windows: Registry AppliedDPI\n" +
-			"4. Linux X11: xrdb Xft.dpi\n" +
-			"5. Linux Wayland: GDK_SCALE\n" +
-			"6. Linux KDE: QT_SCALE_FACTOR\n" +
-			"7. Default: 1.0\n\n" +
+			"2. Windows: Registry (native, no console)\n" +
+			"3. Windows: PowerShell (fallback)\n" +
+			"4. Windows: reg.exe command (fallback)\n" +
+			"5. Linux X11: xrdb Xft.dpi\n" +
+			"6. Linux Wayland: GDK_SCALE\n" +
+			"7. Linux KDE: QT_SCALE_FACTOR\n" +
+			"8. Default: 1.0\n\n" +
 			"Custom options used:\n" +
 			fmt.Sprintf("  Verbose: %v\n", opts.Verbose) +
 			fmt.Sprintf("  Force: %v\n", opts.Force) +

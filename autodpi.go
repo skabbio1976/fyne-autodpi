@@ -85,12 +85,13 @@ func DefaultOptions() Options {
 //
 // Detection priority (highest to lowest):
 //  1. FYNE_SCALE environment variable (user override)
-//  2. Windows: PowerShell screen scaling
-//  3. Windows: Registry AppliedDPI
-//  4. Linux X11: xrdb -query (Xft.dpi)
-//  5. Linux Wayland: GDK_SCALE
-//  6. Linux KDE: QT_SCALE_FACTOR
-//  7. Default: 1.0 (let Fyne's built-in detection take over)
+//  2. Windows: Registry AppliedDPI (native Go, no console window)
+//  3. Windows: PowerShell screen scaling (fallback, may show console briefly)
+//  4. Windows: Registry via reg.exe command (fallback)
+//  5. Linux X11: xrdb -query (Xft.dpi)
+//  6. Linux Wayland: GDK_SCALE
+//  7. Linux KDE: QT_SCALE_FACTOR
+//  8. Default: 1.0 (let Fyne's built-in detection take over)
 func Detect() float64 {
 	return DetectWithOptions(DefaultOptions())
 }
@@ -115,32 +116,37 @@ func DetectWithOptions(opts Options) float64 {
 		}
 	}
 
-	// 2. Windows: PowerShell screen scaling (most accurate)
+	// 2. Windows: Native registry access (no console window, most reliable)
+	if scale := detectWindowsRegistryNative(opts); scale > 0 {
+		return scale
+	}
+
+	// 3. Windows: PowerShell screen scaling (fallback, may show console briefly)
 	if scale := detectWindowsPowerShell(opts); scale > 0 {
 		return scale
 	}
 
-	// 3. Windows: Registry AppliedDPI (fallback)
+	// 4. Windows: Registry via reg.exe command (second fallback)
 	if scale := detectWindowsRegistry(opts); scale > 0 {
 		return scale
 	}
 
-	// 4. Linux X11: xrdb -query (CRITICAL for Linux!)
+	// 5. Linux X11: xrdb -query (CRITICAL for Linux!)
 	if scale := detectLinuxX11(opts); scale > 0 {
 		return scale
 	}
 
-	// 5. Linux Wayland: GDK_SCALE
+	// 6. Linux Wayland: GDK_SCALE
 	if scale := detectLinuxGDKScale(opts); scale > 0 {
 		return scale
 	}
 
-	// 6. Linux KDE: QT_SCALE_FACTOR
+	// 7. Linux KDE: QT_SCALE_FACTOR
 	if scale := detectLinuxQtScale(opts); scale > 0 {
 		return scale
 	}
 
-	// 7. Default: Let Fyne's built-in detection take over
+	// 8. Default: Let Fyne's built-in detection take over
 	if opts.Verbose {
 		fmt.Println("autodpi: No custom DPI detected, using Fyne's built-in detection (1.0)")
 	}

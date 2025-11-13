@@ -16,7 +16,8 @@ This package solves the problem by automatically detecting system DPI settings a
 
 - 🔍 **Automatic DPI detection** on all platforms
 - 🐧 **Linux X11 support** via `xrdb` (the missing piece!)
-- 🪟 **Windows fallback** methods (PowerShell + Registry)
+- 🪟 **Windows native registry** detection (no console window flash!)
+- 🪟 **Windows fallback** methods (PowerShell + reg.exe command)
 - 🍎 **macOS compatible** (respects Fyne's built-in Retina detection)
 - ⚙️ **Customizable options** (verbose logging, scale bounds, force override)
 - 🎯 **Simple API** - one function call to fix all DPI issues
@@ -128,12 +129,13 @@ fmt.Printf("Current FYNE_SCALE: %.2fx\n", currentScale)
 ### Detection Priority (highest to lowest)
 
 1. **FYNE_SCALE** environment variable (user override)
-2. **Windows**: PowerShell screen scaling detection
-3. **Windows**: Registry `AppliedDPI` value
-4. **Linux X11**: `xrdb -query` for `Xft.dpi` (CRITICAL!)
-5. **Linux Wayland**: `GDK_SCALE` environment variable
-6. **Linux KDE**: `QT_SCALE_FACTOR` environment variable
-7. **Default**: 1.0 (let Fyne's built-in detection take over)
+2. **Windows**: Native Registry `AppliedDPI` (no console window!)
+3. **Windows**: PowerShell screen scaling (fallback, may show console briefly)
+4. **Windows**: Registry via `reg.exe` command (second fallback)
+5. **Linux X11**: `xrdb -query` for `Xft.dpi` (CRITICAL!)
+6. **Linux Wayland**: `GDK_SCALE` environment variable
+7. **Linux KDE**: `QT_SCALE_FACTOR` environment variable
+8. **Default**: 1.0 (let Fyne's built-in detection take over)
 
 ### Platform-Specific Behavior
 
